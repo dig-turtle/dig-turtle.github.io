@@ -19,7 +19,7 @@ const chipsFor = (use: DataUse) =>
   title="Privacy Policy - Made With Pixels, LLC"
   description="Privacy Policy for every Made With Pixels, LLC app: what stays on your device, ads, analytics, Google Drive and place lookups."
   heading="Privacy Policy"
-  updated="October 2026"
+  updated="December 2026"
 >
   <section>
     <h2>Overview</h2>
@@ -162,12 +162,21 @@ const chipsFor = (use: DataUse) =>
     </p>
     <p>
       Only the phone that saved the place sends it. If that phone is offline, Lodestra tries again in the background a few
-      times. It doesn't send places during sync, and other people's phones never look up the places you enter.
+      times. It doesn't send these places during sync, and other people's phones never look up the places you enter.
+    </p>
+    <p>
+      A trip's destination works a little differently. Lodestra sends only its city and country (for example, "Lisbon,
+      Portugal") to the same geocoding service, to find a point for the trip. This can happen when the trip is saved, or after
+      a sync if the trip doesn't have a point for its current destination yet, which includes trips made before this feature.
+      The owner's phone and the phones of people the trip is shared with as editors may send it; the phones of people who can
+      only view the trip never do. Once a destination has an answer, Lodestra doesn't look it up again until the city or
+      country changes.
     </p>
     <p>
       Lodestra keeps the time zone and the point (latitude and longitude) that the lookup found. They're stored with the
-      item on your device and in the trip's file in Google Drive, so everyone the trip is shared with can see them. The point
-      is used to open your maps app at that place when you tap Directions.
+      item or trip on your device and in the trip's file in Google Drive, so everyone the trip is shared with can see them.
+      An item's point is used to open your maps app at that place when you tap Directions. A trip's point is shown on the
+      trip's card.
     </p>
     <p>
       No API key and no server of ours is involved; the lookup goes between your device and whatever geocoding service your
