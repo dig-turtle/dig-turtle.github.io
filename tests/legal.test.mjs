@@ -31,7 +31,7 @@ test('entity named in body text and title', () => {
 });
 
 test('updated date', () => {
-  assert.ok(readPage('/privacy-policy').includes('Last updated: October 2026'), '/privacy-policy');
+  assert.ok(readPage('/privacy-policy').includes('Last updated: December 2026'), '/privacy-policy');
   assert.ok(readPage('/terms-of-service').includes('Last updated: 2026'), '/terms-of-service');
 });
 
