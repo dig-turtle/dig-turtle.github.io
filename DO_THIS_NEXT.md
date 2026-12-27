@@ -27,4 +27,5 @@ Open items after the unified privacy policy and per-app about pages (PR #3, merg
 ## Never
 
 - Never move `/lodestra/invite`. The Android app opens it directly.
+- Never move `/lodestra/delete-credits`. Google Play's Data safety form and the privacy policy link to it.
 - Never put app links in the footer.
