@@ -78,6 +78,12 @@ test('shared links open on another site', () => {
   assert.match(s, /privacy policy applies/);
 });
 
+test("AI section says what Google's proof carries and what our server stores", () => {
+  const text = strip(section('ai-features'));
+  assert.ok(text.includes('such as your email address, name, picture and account ID'));
+  assert.ok(text.includes("doesn't store your email address, name or picture"));
+});
+
 test('deleting section names the page that works without the app, and what it sends', () => {
   const s = section('deleting-your-data');
   assert.match(s, /<a href="\/lodestra\/delete-credits">Delete your Lodestra AI credits<\/a>/);
@@ -85,9 +91,10 @@ test('deleting section names the page that works without the app, and what it se
   for (const t of [
     "You don't need to install Lodestra again",
     "The page sends our server Google's proof of who you are",
-    "don't store your email address or name",
+    'such as your email address, name, picture and account ID',
+    "don't store your email address, name or picture",
     "The sign-in on the page is Google's own",
-    'Both delete your balance',
+    'Deleting in the app or on the page removes your balance',
     'up to 90 days',
     'up to 2 days',
   ]) {

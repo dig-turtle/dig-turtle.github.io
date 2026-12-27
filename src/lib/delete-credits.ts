@@ -10,6 +10,8 @@ const GOOGLE_CLIENT_ID = '402257119121-4g10ca671u5bst901cpmvkpbu04aij4q.apps.goo
 const CODE_LIFE_MS = 9 * 60_000;
 const SERVER_WAIT_MS = 30_000;
 const GOOGLE_WAIT_MS = 15_000;
+/** The second half of a double press must not count for the step that has just appeared. */
+const SETTLE_MS = 500;
 
 type State = 'loading' | 'signIn' | 'confirm' | 'deleting' | 'done' | 'expired' | 'refused';
 type Control = 'google-button' | 'delete' | 'other' | 'again';
@@ -30,6 +32,8 @@ type ClearTimer = (timer: number) => void;
 
 export interface Parts {
   doc: Document;
+  /** In another site's frame, where that site could trick somebody into pressing. */
+  framed: boolean;
   fetch: typeof fetch;
   loadGoogle: () => Promise<GoogleId>;
   now: () => number;
@@ -40,22 +44,35 @@ export interface Parts {
 const SIGN_IN_TITLE = 'Sign in with Google';
 const SIGN_IN = 'Use the Google account that you use for AI import in Lodestra. Signing in here deletes nothing.';
 
-/** Title and message for each way it can go wrong. */
+const UNREACHABLE = "Couldn't reach our server";
+
+/**
+ * Title and message for each way it can go wrong. Only `importRunning` may say that nothing was deleted: an earlier
+ * delete may have worked, and a browser can send one again by itself.
+ */
 const PROBLEMS = {
-  signInAgain: ['Sign in again', "Your sign-in was too old or couldn't be checked. Nothing was deleted."],
+  notAccepted: [
+    'Sign in again',
+    "Our server didn't accept this sign-in. It may have been too old or already used, so we can't confirm that your credits were deleted. Start again to be sure. Doing it twice does no harm.",
+  ],
+  unreadable: ['Sign in again', "We couldn't read Google's reply, so nothing was sent to our server. Start again."],
   importRunning: [
     'An import is running',
     "Your credits can't be deleted while AI import is working. Nothing was deleted. Wait a few minutes, then start again.",
   ],
-  unavailable: ['Not available right now', 'Nothing was deleted. Try again later.'],
+  unavailable: ['Not available right now', 'Try again later.'],
   notConfirmed: [
     'Not available right now',
     "We can't confirm that your credits were deleted. Try again later. Doing it twice does no harm.",
   ],
-  offline: ['No connection', "We couldn't reach our server. Nothing was deleted. Check your internet connection, then start again."],
+  // A busy server's reply comes without the header that lets the page read it, so it looks like no connection.
+  unreachable: [
+    UNREACHABLE,
+    "We couldn't reach our server. It may be busy, or your internet connection may be down. Start again in a minute.",
+  ],
   noAnswer: [
-    'No connection',
-    "Our server didn't answer, so we don't know if your credits were deleted. Check your internet connection, then start again. Doing it twice does no harm.",
+    UNREACHABLE,
+    "Our server didn't answer, so we don't know if your credits were deleted. It may be busy, or your internet connection may be down. Start again in a minute. Doing it twice does no harm.",
   ],
   googleBlocked: [
     "Google's sign-in didn't load",
@@ -63,7 +80,7 @@ const PROBLEMS = {
   ],
 } as const;
 
-export function run({ doc, fetch, loadGoogle, now, setTimeout, clearTimeout }: Parts) {
+export function run({ doc, framed, fetch, loadGoogle, now, setTimeout, clearTimeout }: Parts) {
   const el = (id: string) => doc.getElementById(id)!;
   const steps = el('steps');
   const title = el('step-title');
@@ -71,7 +88,15 @@ export function run({ doc, fetch, loadGoogle, now, setTimeout, clearTimeout }: P
   const googleButton = el('google-button');
   const deleteButton = el('delete');
 
+  if (framed) {
+    title.textContent = 'Open this page on its own to delete your credits';
+    message.textContent = "It doesn't work inside another website.";
+    el('alone').hidden = false;
+    return;
+  }
+
   let state: State;
+  let shownAt = 0;
   let code: Code | null = null;
   let proof: string | null = null;
   let expiry = 0;
@@ -85,9 +110,11 @@ export function run({ doc, fetch, loadGoogle, now, setTimeout, clearTimeout }: P
   function show(next: State, heading: string, text: string, controls: Control[], byPerson = true) {
     const moveFocus = next !== 'deleting' && (byPerson || steps.contains(doc.activeElement));
     state = next;
+    shownAt = now();
     title.textContent = heading;
     message.textContent = text;
     for (const id of ['google-button', 'delete', 'other', 'again'] as const) el(id).hidden = !controls.includes(id);
+    el('popup-hint').hidden = googleButton.hidden;
     deleteButton.setAttribute('aria-disabled', String(next === 'deleting'));
     if (moveFocus) title.focus();
   }
@@ -114,7 +141,7 @@ export function run({ doc, fetch, loadGoogle, now, setTimeout, clearTimeout }: P
     show(
       'expired',
       'Time ran out',
-      'For safety, each sign-in on this page works for about 10 minutes. Nothing was deleted.',
+      'For safety, each sign-in on this page works for about 10 minutes. Start again to go on.',
       ['again'],
       byPerson,
     );
@@ -157,7 +184,7 @@ export function run({ doc, fetch, loadGoogle, now, setTimeout, clearTimeout }: P
     try {
       fresh = await ask('/challenge', null, readCode);
     } catch {
-      return refuse('offline', byPerson);
+      return refuse('unreachable', byPerson);
     }
     if (!fresh) return refuse('unavailable', byPerson);
     const id = await google;
@@ -168,23 +195,27 @@ export function run({ doc, fetch, loadGoogle, now, setTimeout, clearTimeout }: P
     showSignIn(byPerson);
     note = '';
     // Google says to call this once. Its last call counts, and a new nonce has no other way in.
-    id.initialize({
-      client_id: GOOGLE_CLIENT_ID,
-      nonce: code.nonce,
-      callback: onSignedIn,
-      ux_mode: 'popup',
-      auto_select: false,
-      button_auto_select: false,
-    });
-    id.renderButton(googleButton, {
-      type: 'standard',
-      theme: 'outline',
-      size: 'large',
-      shape: 'pill',
-      text: 'signin_with',
-      locale: 'en',
-      width: String(Math.min(googleButton.clientWidth, 320)),
-    });
+    try {
+      id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        nonce: code.nonce,
+        callback: onSignedIn,
+        ux_mode: 'popup',
+        auto_select: false,
+        button_auto_select: false,
+      });
+      id.renderButton(googleButton, {
+        type: 'standard',
+        theme: 'outline',
+        size: 'large',
+        shape: 'pill',
+        text: 'signin_with',
+        locale: 'en',
+        width: String(Math.min(googleButton.clientWidth, 320)),
+      });
+    } catch {
+      refuse('googleBlocked', byPerson);
+    }
   }
 
   function showSignIn(byPerson: boolean) {
@@ -198,7 +229,7 @@ export function run({ doc, fetch, loadGoogle, now, setTimeout, clearTimeout }: P
   function onSignedIn({ credential }: { credential?: string }) {
     const claims = readClaims(credential);
     if (state === 'signIn') {
-      if (!credential || !claims) return refuse('signInAgain');
+      if (!credential || !claims) return refuse('unreadable');
       if (claims.nonce === code?.nonce && !tooOld()) {
         proof = credential;
         show(
@@ -227,13 +258,13 @@ export function run({ doc, fetch, loadGoogle, now, setTimeout, clearTimeout }: P
     } catch {
       return refuse('noAnswer');
     }
-    if (status === 401) return refuse('signInAgain');
+    if (status === 401) return refuse('notAccepted');
     if (status === 409) return refuse('importRunning');
     if (status !== 204) return refuse('notConfirmed');
     show(
       'done',
       'Done',
-      "This account's AI credits are deleted. A few things stay for a while, as listed below. You can close this page.",
+      'Any AI credits this account had are deleted. If you use another Google account in Lodestra, delete its credits too. A few things stay for a while, as listed below. You can close this page.',
       ['other'],
     );
   }
@@ -247,9 +278,17 @@ export function run({ doc, fetch, loadGoogle, now, setTimeout, clearTimeout }: P
     showSignIn(true);
   }
 
-  deleteButton.addEventListener('click', () => void onDelete());
-  el('other').addEventListener('click', onOther);
-  el('again').addEventListener('click', () => {
+  function onPress(id: Control, act: () => void) {
+    el(id).addEventListener('click', () => {
+      const shownFor = now() - shownAt;
+      // Below 0, the device's clock was set back.
+      if (shownFor < 0 || shownFor >= SETTLE_MS) act();
+    });
+  }
+
+  onPress('delete', () => void onDelete());
+  onPress('other', onOther);
+  onPress('again', () => {
     if (state === 'expired' || state === 'refused') void start(true);
   });
   doc.addEventListener('visibilitychange', () => {

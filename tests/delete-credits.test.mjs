@@ -52,7 +52,9 @@ test('page says what is deleted, what stays and for how long', () => {
     'up to 2 days',
     'about 30 days',
     'An AI company, or OpenRouter, may still hold a copy',
-    "don't store your email address or name",
+    'such as your email address, name, picture and account ID',
+    "don't store your email address, name or picture",
+    'If no Google window opens, allow pop-ups or use another browser.',
   ]) {
     assert.ok(text.includes(part), part);
   }
@@ -75,6 +77,9 @@ test('the script has its elements: a focusable heading, a status line and real b
   assert.match(tagWithId('step-title'), /^<h2\b[^>]*tabindex="-1"/);
   assert.match(tagWithId('step-title'), /overflow-wrap:anywhere/);
   assert.match(tagWithId('step-message'), /role="status"/);
+  assert.match(tagWithId('popup-hint'), /\bhidden\b/);
+  const alone = tagWithId('alone');
+  for (const part of [/^<a\b/, /\bhidden\b/, /href="\/lodestra\/delete-credits"/, /target="_blank"/]) assert.match(alone, part);
   for (const id of ['delete', 'other', 'again']) {
     assert.match(tagWithId(id), /^<button\b/, id);
     assert.match(tagWithId(id), /type="button"/, id);
@@ -111,7 +116,7 @@ const settle = async () => {
   for (let i = 0; i < 30; i++) await Promise.resolve();
 };
 
-function open({ google = 'ok', server = () => undefined } = {}) {
+function open({ google = 'ok', server = () => undefined, framed = false } = {}) {
   const clock = { now: 1_800_000_000_000, timers: new Map(), next: 1 };
   const listeners = {};
   const doc = {
@@ -145,13 +150,17 @@ function open({ google = 'ok', server = () => undefined } = {}) {
     },
   });
   const els = {};
-  for (const id of ['steps', 'step-title', 'step-message', 'google-button', 'delete', 'other', 'again']) els[id] = element(id);
-  for (const id of ['delete', 'other', 'again']) els[id].hidden = true;
+  for (const id of ['steps', 'step-title', 'step-message', 'google-button', 'popup-hint', 'alone', 'delete', 'other', 'again']) els[id] = element(id);
+  for (const id of ['popup-hint', 'alone', 'delete', 'other', 'again']) els[id].hidden = true;
 
   const page = { els, doc, clock, requests: [], inits: [], renders: [], googleLoads: 0, google, server };
   const id = {
-    initialize: (config) => page.inits.push(config),
+    initialize: (config) => {
+      if (page.google === 'initialize throws') throw new Error('x');
+      page.inits.push(config);
+    },
     renderButton: (parent, options) => {
+      if (page.google === 'renderButton throws') throw new Error('x');
       parent.children++;
       page.renders.push(options);
     },
@@ -170,10 +179,11 @@ function open({ google = 'ok', server = () => undefined } = {}) {
 
   run({
     doc,
+    framed,
     fetch,
     loadGoogle: async () => {
       page.googleLoads++;
-      if (page.google !== 'ok') throw new Error('blocked');
+      if (page.google === 'blocked') throw new Error('blocked');
       return id;
     },
     now: () => clock.now,
@@ -191,7 +201,9 @@ function open({ google = 'ok', server = () => undefined } = {}) {
     shown: () => ['google-button', 'delete', 'other', 'again'].filter((n) => !els[n].hidden),
     codeRequests: () => page.requests.filter((r) => r.url.endsWith('/challenge')).length,
     deletions: () => page.requests.filter((r) => r.url === BASE),
+    /** A press by somebody who has seen the step. */
     async press(name) {
+      clock.now += 500;
       els[name].click();
       await settle();
     },
@@ -278,6 +290,7 @@ test('signing in shows the account and sends nothing', async () => {
 test('delete sends the proof and the code once, in the body, and says done', async () => {
   const page = await opened();
   const proof = await page.signIn();
+  page.clock.now += 500;
   page.els.delete.click();
   page.els.delete.click();
   assert.equal(page.message(), 'Deleting your AI credits.');
@@ -298,7 +311,10 @@ test('delete sends the proof and the code once, in the body, and says done', asy
     headers: { 'content-type': 'application/json' },
   });
   assert.equal(page.title(), 'Done');
-  assert.match(page.message(), /are deleted/);
+  assert.equal(
+    page.message(),
+    'Any AI credits this account had are deleted. If you use another Google account in Lodestra, delete its credits too. A few things stay for a while, as listed below. You can close this page.',
+  );
   assert.deepEqual(page.shown(), ['other']);
   assert.equal(page.els['step-title'].focused, 2);
 
@@ -333,14 +349,15 @@ test('"Use another account" forgets the first and keeps the unused code', async 
   assert.equal(JSON.parse(page.deletions()[0].body).google_id_token, second);
 });
 
+const NO_ANSWER = "Couldn't reach our server";
 const REFUSALS = [
-  ['401', refuse(401, 'unauthorized'), 'Sign in again', /Nothing was deleted/],
+  ['401', refuse(401, 'unauthorized'), 'Sign in again', /^Our server didn't accept this sign-in\. It may have been too old or already used, so we can't confirm that your credits were deleted\. Start again to be sure\. Doing it twice does no harm\.$/],
   ['409', refuse(409, 'import_running'), 'An import is running', /Nothing was deleted\. Wait a few minutes/],
   ['503', refuse(503, 'unavailable'), 'Not available right now', /Try again later/],
   ['400', refuse(400, 'bad_request'), 'Not available right now', /Try again later/],
   ['500 without a body', (url) => (url === BASE ? new Response('', { status: 500 }) : undefined), 'Not available right now', /Try again later/],
   ['200, which the contract does not have', (url) => (url === BASE ? new Response('') : undefined), 'Not available right now', /Try again later/],
-  ['no connection', (url) => (url === BASE ? Promise.reject(new TypeError('Failed to fetch')) : undefined), 'No connection', /don't know if your credits were deleted/],
+  ['no connection', (url) => (url === BASE ? Promise.reject(new TypeError('Failed to fetch')) : undefined), NO_ANSWER, /^Our server didn't answer, so we don't know if your credits were deleted\. It may be busy, or your internet connection may be down\. Start again in a minute\. Doing it twice does no harm\.$/],
 ];
 for (const [name, server, title, message] of REFUSALS) {
   test(`deleting, ${name}: says so, and starting again takes a new code`, async () => {
@@ -368,12 +385,14 @@ for (const [name, server, title, message] of REFUSALS) {
 }
 
 const NO_START = [
-  ['503', { server: () => Response.json({ error: 'unavailable', message: 'x' }, { status: 503 }) }, 'Not available right now', /Nothing was deleted\. Try again later/],
+  ['503', { server: () => Response.json({ error: 'unavailable', message: 'x' }, { status: 503 }) }, 'Not available right now', /^Try again later\.$/],
   ['an answer without a nonce', { server: () => Response.json({ challenge_id: 'x' }) }, 'Not available right now', /Try again later/],
   ['an answer that is not JSON', { server: () => new Response('<html>') }, 'Not available right now', /Try again later/],
-  ['no connection', { server: () => Promise.reject(new TypeError('Failed to fetch')) }, 'No connection', /Nothing was deleted\. Check your internet connection/],
-  ['no connection for Google either', { google: 'blocked', server: () => Promise.reject(new TypeError('x')) }, 'No connection', /internet/],
+  ['no connection', { server: () => Promise.reject(new TypeError('Failed to fetch')) }, NO_ANSWER, /^We couldn't reach our server\. It may be busy, or your internet connection may be down\. Start again in a minute\.$/],
+  ['no connection for Google either', { google: 'blocked', server: () => Promise.reject(new TypeError('x')) }, NO_ANSWER, /internet/],
   ['Google\'s script blocked', { google: 'blocked' }, "Google's sign-in didn't load", /accounts\.google\.com/],
+  ["Google's setup fails", { google: 'initialize throws' }, "Google's sign-in didn't load", /accounts\.google\.com/],
+  ["Google's button fails", { google: 'renderButton throws' }, "Google's sign-in didn't load", /accounts\.google\.com/],
 ];
 for (const [name, options, title, message] of NO_START) {
   test(`opening, ${name}: says so and can start again`, async () => {
@@ -391,7 +410,7 @@ for (const [name, options, title, message] of NO_START) {
   });
 }
 
-test('a server that never answers ends as no connection', async () => {
+test('a server that never answers ends as one we could not reach', async () => {
   const page = await opened({
     server: (url, { signal }) =>
       url === BASE ? new Promise((_, no) => signal.addEventListener('abort', () => no(signal.reason))) : undefined,
@@ -401,7 +420,7 @@ test('a server that never answers ends as no connection', async () => {
   await page.pass(29_000);
   assert.equal(page.message(), 'Deleting your AI credits.');
   await page.pass(1_000);
-  assert.equal(page.title(), 'No connection');
+  assert.equal(page.title(), NO_ANSWER);
 });
 
 test('a proof without an address, or that can\'t be read, is refused here', async () => {
@@ -412,6 +431,131 @@ test('a proof without an address, or that can\'t be read, is refused here', asyn
     assert.ok(!page.shown().includes('delete'), String(credential));
     assert.equal(page.deletions().length, 0);
   }
+  const page = await opened();
+  page.inits[0].callback({ credential: 'nonsense' });
+  assert.equal(page.title(), 'Sign in again');
+  assert.equal(page.message(), "We couldn't read Google's reply, so nothing was sent to our server. Start again.");
+  assert.deepEqual(page.shown(), ['again']);
+});
+
+// ---- After a delete that arrived, or may have, no later step may deny it ----
+
+const cutOff = (url) => (url === BASE ? Promise.reject(new TypeError('x')) : undefined);
+const LATER = [
+  ['no answer', (page) => (page.server = () => Promise.reject(new TypeError('x'))), NO_ANSWER],
+  ['a 503', (page) => (page.server = () => new Response('', { status: 503 })), 'Not available right now'],
+  ['9 minutes of waiting', () => undefined, 'Time ran out'],
+];
+for (const [first, server, button] of [['done', () => undefined, 'other'], ['a cut-off delete', cutOff, 'again']]) {
+  for (const [name, change, title] of LATER) {
+    test(`after ${first}, ${name} does not deny the delete`, async () => {
+      const page = await opened({ server });
+      await page.signIn();
+      await page.press('delete');
+      page.server = () => undefined;
+      change(page);
+      await page.press(button);
+      if (title === 'Time ran out') await page.pass(9 * MINUTE);
+      assert.equal(page.title(), title);
+      assert.doesNotMatch(page.message(), /nothing was deleted/i);
+    });
+  }
+}
+
+test("in another site's frame nothing starts, and a link opens the page on its own", async () => {
+  const page = await opened({ framed: true });
+  assert.equal(page.title(), 'Open this page on its own to delete your credits');
+  assert.equal(page.els.alone.hidden, false);
+  assert.deepEqual([page.requests.length, page.googleLoads, page.inits.length], [0, 0, 0]);
+  assert.equal(page.els['google-button'].children, 0);
+  for (const id of ['popup-hint', 'delete', 'other', 'again']) assert.equal(page.els[id].hidden, true, id);
+});
+
+test("the pop-up hint shows with Google's button only", async () => {
+  const page = open();
+  assert.equal(page.els['popup-hint'].hidden, true);
+  await settle();
+  assert.equal(page.els['popup-hint'].hidden, false);
+  await page.signIn();
+  assert.equal(page.els['popup-hint'].hidden, true);
+});
+
+test('the second half of a double press does nothing in the new step', async () => {
+  const page = await opened();
+  await page.signIn();
+  page.clock.now += 499;
+  page.els.delete.click();
+  page.els.other.click();
+  await settle();
+  assert.deepEqual(page.shown(), ['delete', 'other']);
+  assert.equal(page.deletions().length, 0);
+  assert.equal(page.els.delete.attrs['aria-disabled'], 'false', 'it looks ready');
+  page.clock.now += 1;
+  page.els.delete.click();
+  await settle();
+  assert.equal(page.title(), 'Done');
+  page.els.other.click();
+  await settle();
+  assert.equal(page.title(), 'Done');
+  page.server = refuse(503, 'unavailable');
+  await page.press('other');
+  await page.signIn();
+  await page.press('delete');
+  page.els.again.click();
+  await settle();
+  assert.equal(page.title(), 'Not available right now');
+});
+
+test('a clock set back does not lock the buttons', async () => {
+  const page = await opened();
+  await page.signIn();
+  page.clock.now -= 60 * MINUTE;
+  page.els.delete.click();
+  await settle();
+  assert.equal(page.title(), 'Done');
+});
+
+test("the code's age counts from before the request", async () => {
+  let answer;
+  const page = open({ server: (url) => (url === BASE ? undefined : new Promise((yes) => (answer = yes))) });
+  page.clock.now += 20_000;
+  answer(Response.json({ challenge_id: 'slow', nonce: 'slow' }));
+  await settle();
+  await page.pass(9 * MINUTE - 20_001);
+  assert.deepEqual(page.shown(), ['google-button']);
+  await page.pass(1, { asleep: true });
+  await page.look('visible');
+  assert.equal(page.codeRequests(), 2, 'also when the timer is late');
+  page.clock.now += 20_000;
+  answer(Response.json({ challenge_id: 'slow', nonce: 'slow' }));
+  await settle();
+  await page.pass(9 * MINUTE - 20_000);
+  assert.equal(page.title(), 'Time ran out');
+});
+
+test('a late reply from Google changes nothing while deleting, when done or after a refusal', async () => {
+  const late = async (page) => {
+    const look = () => [page.title(), page.message(), page.shown(), page.requests.length];
+    const before = look();
+    page.inits[0].callback({ credential: jwt({ email: 'ben@example.com', nonce: 'nonce-1' }) });
+    await settle();
+    assert.deepEqual(look(), before);
+  };
+  let answer;
+  const page = await opened({ server: (url) => (url === BASE ? new Promise((yes) => (answer = yes)) : undefined) });
+  await page.signIn();
+  await page.press('delete');
+  assert.equal(page.message(), 'Deleting your AI credits.');
+  await late(page);
+  answer(new Response(null, { status: 204 }));
+  await settle();
+  assert.equal(page.title(), 'Done');
+  await late(page);
+  const refused = await opened({ server: refuse(409, 'import_running') });
+  await refused.signIn();
+  await refused.press('delete');
+  assert.equal(refused.title(), 'An import is running');
+  await late(refused);
 });
 
 // ---- The code's 10 minutes ----
@@ -450,7 +594,7 @@ test('signed in for too long: the proof is dropped, unsent', async () => {
   await page.signIn();
   await page.pass(9 * MINUTE);
   assert.equal(page.title(), 'Time ran out');
-  assert.match(page.message(), /Nothing was deleted/);
+  assert.match(page.message(), /^For safety, each sign-in on this page works for about 10 minutes\. Start again to go on\.$/);
   assert.equal(page.doc.activeElement, page.els['step-title']);
   await page.press('delete');
   assert.equal(page.deletions().length, 0);
