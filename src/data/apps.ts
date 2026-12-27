@@ -1,12 +1,12 @@
 export type StoreLink = { status: 'live'; url: string } | { status: 'coming-soon' };
 
 /** What an app does with data. Each use links to a section of the unified privacy policy. */
-export type DataUse = 'device' | 'ads' | 'analytics' | 'drive' | 'location';
+export type DataUse = 'device' | 'ads' | 'ai' | 'drive' | 'location';
 
 export const dataUseInfo: Record<DataUse, { anchor: string; label: string }> = {
   device: { anchor: 'on-device', label: 'On your device' },
   ads: { anchor: 'ads', label: 'Ads' },
-  analytics: { anchor: 'analytics', label: 'Analytics' },
+  ai: { anchor: 'ai-features', label: 'AI features' },
   drive: { anchor: 'google-drive', label: 'Google Drive' },
   location: { anchor: 'place-lookups', label: 'Place lookups' },
 };
@@ -52,7 +52,7 @@ export const apps: App[] = [
     page: '/ezcamel',
     about:
       'EzCamel quickly gets you from an Amazon listing to the camelcamelcamel page for that item, so you can check its price history before you buy. Share the Amazon link to EzCamel and it opens the right page.',
-    dataUses: ['device', 'ads'],
+    dataUses: ['device', 'ads', 'ai'],
     stores: { android: play('io.bwvolleyball.ez.camel'), ios: comingSoon },
   },
   {
@@ -69,7 +69,7 @@ export const apps: App[] = [
     page: '/lodestra',
     about:
       "Keep flights, stays, reservations and plans for each trip in one timeline. Your trips are backed up to your own Google Drive, and you can share a trip with the people you're travelling with.",
-    dataUses: ['device', 'ads', 'analytics', 'drive', 'location'],
+    dataUses: ['device', 'ads', 'ai', 'drive', 'location'],
     stores: { android: comingSoon, ios: comingSoon },
   },
 ];

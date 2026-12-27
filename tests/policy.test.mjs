@@ -7,7 +7,7 @@ const html = readPage('/privacy-policy');
 const EXPECT = {
   'on-device': ['All apps'],
   ads: ['Skip The Paywall', 'EzCamel', 'Clash of Cards: War', 'Lodestra'],
-  analytics: ['Lodestra'],
+  'ai-features': ['EzCamel', 'Lodestra'],
   'google-drive': ['Lodestra'],
   'place-lookups': ['Lodestra'],
 };
@@ -47,7 +47,7 @@ test('app chips link to the app pages', () => {
 
 test('names the processors', () => {
   assert.ok(section('ads').includes('AdMob'));
-  assert.ok(section('analytics').includes('PostHog'));
+  assert.ok(section('ai-features').includes('OpenRouter'));
 });
 
 test('never calls analytics anonymous', () => assert.doesNotMatch(html, /anonymous/i));
