@@ -301,6 +301,7 @@ The shared page shell. Header with the brand **"Made With Pixels"** in the accen
 - **Primary:** white pill (`bg-primary text-on-primary rounded-full`), `{typography.button-md}`, ~40px tall. One per screen.
 - **Secondary:** transparent pill with a `{colors.hairline}` border and `{colors.ink}` text.
 - Both use `ring-accent` for the focus-visible ring.
+- With `href` it is a link. Without, it is a real `<button>` for a page's script; `aria-disabled="true"` dims it.
 
 ### AppRow
 One app in the catalog list. Rows stack inside an `app-list` panel (`bg-surface border border-hairline rounded-lg`), separated by hairline dividers.
