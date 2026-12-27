@@ -3,7 +3,7 @@ import LegalLayout from '../layouts/LegalLayout.astro';
 import Chip from '../components/Chip.astro';
 import { apps, appsUsing, dataUseInfo, type DataUse } from '../data/apps';
 
-const uses: DataUse[] = ['device', 'ads', 'analytics', 'drive', 'location'];
+const uses: DataUse[] = ['device', 'ads', 'ai', 'drive', 'location'];
 
 /**
  * The chips under a data-use heading, each linking to its app's page. "On your device" collapses to one
@@ -17,7 +17,7 @@ const chipsFor = (use: DataUse) =>
 
 <LegalLayout
   title="Privacy Policy - Made With Pixels, LLC"
-  description="Privacy Policy for every Made With Pixels, LLC app: what stays on your device, ads, analytics, Google Drive and place lookups."
+  description="Privacy Policy for every Made With Pixels, LLC app: what stays on your device, ads, AI features, Google Drive and place lookups."
   heading="Privacy Policy"
   updated="December 2026"
 >
@@ -47,8 +47,8 @@ const chipsFor = (use: DataUse) =>
     <h2 id="on-device">On Your Device</h2>
     <div class="flex flex-wrap gap-2">{chipsFor('device').map((chip) => <Chip {...chip} />)}</div>
     <p>
-      What you enter in our apps is stored on your device. We have no servers of our own, and we never receive it.
-      Uninstalling an app deletes its data from your device.
+      What you enter in our apps is stored on your device. We receive some of it only when you ask for one of our
+      <a href="#ai-features">AI features</a>. Uninstalling an app deletes its data from your device.
     </p>
     <p>
       Lodestra's reminders are off until you turn them on in its Settings. Your phone schedules and shows them, and
@@ -73,6 +73,12 @@ const chipsFor = (use: DataUse) =>
       aren't personalised. You can reset or delete your
       advertising ID at any time in your Android settings.
     </p>
+    <p>
+      In Lodestra you can choose to watch an ad to earn credits for AI import. You always see what it earns before it
+      starts. Google then tells our server that the ad was watched, with a random number that we gave to that ad. Google's
+      ad service doesn't get your booking or your account from us. EzCamel's product suggestions also start with an ad.
+      There, the app gives Google the ID described under <a href="#ai-features">AI Features</a>.
+    </p>
     <p>Ads in Lodestra are never targeted using the contents of your trips or your Google Drive data.</p>
     <p>
       Google explains <a href="https://policies.google.com/technologies/partner-sites"
@@ -82,19 +88,91 @@ const chipsFor = (use: DataUse) =>
   </section>
 
   <section>
-    <h2 id="analytics">Analytics</h2>
-    <div class="flex flex-wrap gap-2">{chipsFor('analytics').map((chip) => <Chip {...chip} />)}</div>
+    <h2 id="ai-features">AI Features</h2>
+    <div class="flex flex-wrap gap-2">{chipsFor('ai').map((chip) => <Chip {...chip} />)}</div>
     <p>
-      Lodestra sends usage events to PostHog so we can see what works and fix what breaks. These events are the screens
-      you view, the features you use, crashes and errors, the app version, and your device model and OS version.
+      Two of our apps have a feature that uses AI. Both are optional, and nothing is sent until you ask for it. They use a
+      server of ours, which runs on Google Cloud in the United States.
+    </p>
+
+    <h3>AI Import in Lodestra</h3>
+    <p>
+      When you share a booking to Lodestra, your phone reads it, and it stays on your phone. If you then agree to use AI
+      import and tap it, Lodestra sends the booking's text and today's date to our server. The picture or PDF itself is
+      never sent. The text is everything in the document, so it can include names, addresses and prices. The AI's answer
+      fills in the form for you to check.
     </p>
     <p>
-      Events carry a random ID created when you install the app. That ID is not tied to your name, your email or your
-      Google account. The contents of your trips and your Google Drive data are never sent.
+      Our server passes the text and today's date to <a href="https://openrouter.ai/privacy">OpenRouter</a>, a service
+      that hands them to a company running an AI model. We use models made by Meta and Mistral AI. The companies that run
+      them are Meta, Microsoft, Google and Mistral AI. Apart from what the text itself says, we don't tell them who you are.
+      We ask OpenRouter to use only companies that don't train AI on the text. Those companies may
+      keep the text for a while, only to prevent abuse.
     </p>
     <p>
-      PostHog stores these events for us. Its handling of them is covered by
-      <a href="https://posthog.com/privacy">PostHog's privacy policy</a>.
+      OpenRouter itself always keeps technical details of each request, such as how long the text was and how long the
+      answer took. It doesn't normally keep the text. It may keep one for a while to prevent abuse. It sorts a small sample
+      of texts into categories, and stores the result without a link to us. It checks texts for child sexual abuse material, and may keep one that it suspects, for review and reporting and where the law
+      requires it.
+    </p>
+    <p>
+      AI import needs Google sign-in, because your credits are kept with your account. Google's proof of who you are
+      carries your email address, your name and your account ID. Our server uses only the account ID, turns it into a code
+      and stores that. It doesn't store your email address or name. When you sign in for it, Google Play also checks that
+      the app and the phone are genuine and tells our server the result. We don't save it with your account. If the check
+      fails, our logs say why, without your account.
+    </p>
+    <p>Our server keeps:</p>
+    <ul>
+      <li>
+        <strong>The text of your booking:</strong> not kept. It is passed on, and isn't written to our database or logs.
+      </li>
+      <li>
+        <strong>What the AI read from it:</strong> for one hour, so that you can get it again without paying twice. This can
+        include names, dates, places and confirmation codes. After the hour it is no longer used, and it is usually deleted
+        within a day after that.
+      </li>
+      <li>
+        <strong>Your balance, and today's counts of ads and failed imports:</strong> for one year after you last start an ad
+        or an import. Only looking at your balance doesn't count. After that year the balance goes back to 0, whether you
+        had credits or owed them.
+      </li>
+      <li>
+        <strong>The history of your credits:</strong> one year for each entry. An entry says when credits were earned or
+        used, how many, and your balance afterwards. For an ad it also has Google's transaction number. For an import it
+        also says which AI model was used, how much text it handled and what it cost us. It doesn't say what the booking
+        was.
+      </li>
+      <li><strong>The ads you started for credits:</strong> 7 days.</li>
+    </ul>
+    <p>
+      Records that have run out are no longer used, and are usually deleted within a day after that. Google Cloud also keeps
+      our server's logs for about 30 days. They have the IP address and time of each request. For an import that failed,
+      they also have the size of the text, the AI model and the cost, but not the text.
+    </p>
+    <p>
+      On your phone, Lodestra remembers your balance and your agreement until you sign out. It also keeps a fingerprint (a
+      hash) of each text you sent, so that it can tell you correctly whether a booking has stayed on your phone. The
+      fingerprints aren't sent or backed up, and stay until you uninstall the app or clear its data. You can withdraw your
+      agreement at any time in Settings, under AI credits.
+    </p>
+
+    <h3>Product Suggestions in EzCamel</h3>
+    <p>
+      When you ask EzCamel for product suggestions, it sends our server the Amazon link and the product's title. It also
+      sends your device's advertising ID, or a random ID if you have turned that off, to match the ad you watched with your
+      request. Google Play checks that the app and the phone are genuine, as above.
+    </p>
+    <p>
+      Our server looks up the product on Amazon and passes its link, title and store to OpenRouter, which hands them to a
+      company running an AI model. We use models made by Mistral AI, Meta and DeepSeek. The ID isn't passed on to them. These
+      companies may keep the product details and may use them to improve their AI. What OpenRouter itself keeps is the same
+      as above.
+    </p>
+    <p>
+      Our server keeps the suggestions with the product they are for, and the record of the ad with its ID, for one day. It
+      keeps the ad's transaction number for 7 days. After that they are usually deleted within a day. Our server's logs have
+      the ID, and part of the AI's answer if it couldn't be read, for about 30 days.
     </p>
   </section>
 
@@ -113,6 +191,8 @@ const chipsFor = (use: DataUse) =>
       When you sign in, Google gives Lodestra your Google account's email address, name and account ID. Lodestra keeps
       them on your phone to show which account is signed in. When you add or change something in a trip, Lodestra saves
       your email address with that change in the trip's file, so the people you share the trip with can see who made it.
+      Signing in doesn't turn on backup by itself. If you use AI import, Lodestra also sends our server Google's proof of who
+      you are, as described under <a href="#ai-features">AI Features</a>.
     </p>
     <ul>
       <li>
@@ -125,7 +205,7 @@ const chipsFor = (use: DataUse) =>
       </li>
     </ul>
     <p>
-      This data goes directly between your device and Google; we never receive it. Google's handling of it is covered by
+      Your trips and other Drive data go directly between your device and Google; we never receive them. Google's handling of it is covered by
       the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. Lodestra's use and transfer to any other app of
       information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy"
         >Google API Services User Data Policy</a
@@ -136,8 +216,7 @@ const chipsFor = (use: DataUse) =>
     <p>
       When you share a trip, Lodestra uses Google Drive to give the people you choose access to that trip's file, as a
       viewer or an editor. In Google Drive, viewers are added as commenters, so that they can ask for edit access from
-      Lodestra. Their email address is used only to grant that access. The invite link you send contains the trip's name
-      and your display name, which anyone you send it to can read. The link alone does not give access to the trip.
+      Lodestra. Their email address is used only to grant that access. The invite link you send contains the trip's name, which anyone you send it to can read. The link alone does not give access to the trip.
     </p>
     <p>
       If a viewer asks for edit access in Lodestra, Lodestra adds a comment to that trip's Drive file with their Google
@@ -194,7 +273,11 @@ const chipsFor = (use: DataUse) =>
     <ul>
       <li>We don't sell your information or share it with data brokers.</li>
       <li>We don't use your Google Drive data for ads or analytics.</li>
-      <li>We don't send what you enter in our apps to any server of ours.</li>
+      <li>We don't send your saved trips to any server of ours.</li>
+      <li>
+        We don't keep the text of a booking that you send to AI import. We do keep what the AI read from it for a short time, as
+        described under <a href="#ai-features">AI Features</a>.
+      </li>
     </ul>
   </section>
 
@@ -204,6 +287,24 @@ const chipsFor = (use: DataUse) =>
       Uninstalling an app deletes the data it stored on your device. To delete Lodestra's data in your Google Drive,
       follow the steps under <a href="#google-drive">Google Sign-In and Google Drive</a>. To reset or delete your
       advertising ID, open your Android settings.
+    </p>
+    <p>
+      To delete your AI credits in Lodestra, open Settings, then <strong>Delete my AI credits</strong>. Without the app,
+      you can install it again and sign in with the same Google account, or leave your credits: they are deleted after a year
+      without use. We can't find them from an email address, because we don't store it.
+    </p>
+    <p>
+      This deletes your balance, its history, the ads you started and any answer still kept, right away. While an import is
+      running, you can't delete: wait a few minutes and try again. Some things stay for a while:
+    </p>
+    <ul>
+      <li>Credits that you owe stay for up to 90 days, and today's limits for up to 2 days. Otherwise deleting would clear
+        them.</li>
+      <li>Our server's logs stay for about 30 days.</li>
+      <li>An AI company, or OpenRouter, may still hold a copy of a text for a while to prevent abuse. We can't delete that.</li>
+    </ul>
+    <p>
+      What our server keeps for EzCamel deletes itself, as described under <a href="#ai-features">AI Features</a>.
     </p>
   </section>
 

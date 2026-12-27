@@ -4,14 +4,14 @@ import { readPage } from './helpers.mjs';
 
 const PAGES = {
   'Skip The Paywall': { path: '/skip-the-paywall', uses: ['on-device', 'ads'] },
-  EzCamel: { path: '/ezcamel', uses: ['on-device', 'ads'] },
+  EzCamel: { path: '/ezcamel', uses: ['on-device', 'ads', 'ai-features'] },
   'Clash of Cards: War': {
     path: '/clash-of-cards-war',
     uses: ['on-device', 'ads'],
   },
   Lodestra: {
     path: '/lodestra',
-    uses: ['on-device', 'ads', 'analytics', 'google-drive', 'place-lookups'],
+    uses: ['on-device', 'ads', 'ai-features', 'google-drive', 'place-lookups'],
   },
 };
 
