@@ -313,7 +313,7 @@ test('delete sends the proof and the code once, in the body, and says done', asy
   assert.equal(page.title(), 'Done');
   assert.equal(
     page.message(),
-    'Any AI credits this account had are deleted. If you use another Google account in Lodestra, delete its credits too. A few things stay for a while, as listed below. You can close this page.',
+    'Any AI credits this account had are deleted. Any on your other Google accounts weren\'t touched. A few things stay for a while, as listed below. You can close this page.',
   );
   assert.deepEqual(page.shown(), ['other']);
   assert.equal(page.els['step-title'].focused, 2);
@@ -469,6 +469,29 @@ test("in another site's frame nothing starts, and a link opens the page on its o
   assert.deepEqual([page.requests.length, page.googleLoads, page.inits.length], [0, 0, 0]);
   assert.equal(page.els['google-button'].children, 0);
   for (const id of ['popup-hint', 'delete', 'other', 'again']) assert.equal(page.els[id].hidden, true, id);
+});
+
+test('the built script starts on its own and not in a frame', async () => {
+  const script = [...html.matchAll(/<script type="module" src="(\/[^"]+)"/g)]
+    .map(([, src]) => readFileSync(new URL(`../dist${src}`, import.meta.url), 'utf8'))
+    .join('\n');
+  for (const framed of [false, true]) {
+    const els = {};
+    const element = () => ({ setAttribute() {}, replaceChildren() {}, addEventListener() {}, contains: () => false, focus() {} });
+    const document = {
+      getElementById: (id) => (els[id] ??= element()),
+      createElement: element,
+      head: { append() {} },
+      addEventListener() {},
+    };
+    const requests = [];
+    const window = { setTimeout: () => 1, clearTimeout() {}, fetch: (url) => (requests.push(url), new Promise(() => {})) };
+    window.self = window;
+    window.top = framed ? {} : window;
+    new Function('window', 'document', script)(window, document);
+    await settle();
+    assert.deepEqual(requests, framed ? [] : [`${BASE}/challenge`], `framed: ${framed}`);
+  }
 });
 
 test("the pop-up hint shows with Google's button only", async () => {

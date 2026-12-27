@@ -264,7 +264,7 @@ export function run({ doc, framed, fetch, loadGoogle, now, setTimeout, clearTime
     show(
       'done',
       'Done',
-      'Any AI credits this account had are deleted. If you use another Google account in Lodestra, delete its credits too. A few things stay for a while, as listed below. You can close this page.',
+      "Any AI credits this account had are deleted. Any on your other Google accounts weren't touched. A few things stay for a while, as listed below. You can close this page.",
       ['other'],
     );
   }
