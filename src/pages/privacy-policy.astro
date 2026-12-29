@@ -150,6 +150,12 @@ const chipsFor = (use: DataUse) =>
       our server's logs for about 30 days. They have the IP address and time of each request. For an import that failed,
       they also have the size of the text, the AI model and the cost, but not the text.
     </p>
+    <p id="backups">
+      We back up our server's database every day, in case something goes wrong with it. A backup holds whatever was in the
+      database when it was made, also what the AI read from a booking in the hour before. Each backup is deleted by itself:
+      daily ones after 7 days, weekly ones after 14 weeks. So a record that has been deleted can still be in a backup for up
+      to 14 weeks. We use backups only to repair the database.
+    </p>
     <p>
       On your phone, Lodestra remembers your balance and your agreement until you sign out. It also keeps a fingerprint (a
       hash) of each text you sent, so that it can tell you correctly whether a booking has stayed on your phone. The
@@ -292,6 +298,7 @@ const chipsFor = (use: DataUse) =>
       To delete your AI credits in Lodestra, open Settings, then <strong>Delete my AI credits</strong>. Without the app, go
       to <a href="/lodestra/delete-credits">Delete your Lodestra AI credits</a> and sign in with the same Google account. You don't
       need to install Lodestra again. We can't find your credits from an email address, because we don't store it.
+      Deleted records stay in our <a href="#backups">backups</a> for up to 14 weeks.
     </p>
     <p>
       The page sends our server Google's proof of who you are, as AI import does. It carries details such as your
