@@ -112,3 +112,11 @@ test('one gradient title', () => {
   const main = html.match(/<main[\s\S]*?<\/main>/)[0];
   assert.equal((main.match(/text-gradient-accent/g) || []).length, 1);
 });
+
+test('backups: how long they stay, in the policy and on the deletion page', () => {
+  const policy = readPage('/privacy-policy').replace(/\s+/g, ' ');
+  assert.ok(policy.includes('id="backups"'));
+  assert.ok(policy.includes('daily ones after 7 days, weekly ones after 14 weeks'));
+  assert.ok(policy.includes('href="#backups"'));
+  assert.ok(readPage('/lodestra/delete-credits').replace(/\s+/g, ' ').includes('Backups of our database stay for up to 14 weeks'));
+});
