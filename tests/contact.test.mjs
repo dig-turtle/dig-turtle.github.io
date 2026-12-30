@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readPage } from './helpers.mjs';
 
-test('contact page shows the company and the support email, and nobody's name', () => {
+test('contact page shows the company and the support email only', () => {
   const main = readPage('/contact').match(/<main[\s\S]*?<\/main>/)[0];
   assert.ok(main.includes('Made With Pixels, LLC'));
   assert.deepEqual([...main.matchAll(/<dt\b[^>]*>([^<]*)<\/dt>/g)].map((m) => m[1]), ['Email', 'Company']);
