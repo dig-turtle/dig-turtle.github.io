@@ -52,6 +52,12 @@ test('privacy policy contact email is a mailto link', () => {
   assert.doesNotMatch(html, /social media channels/);
 });
 
+test('terms point to the contact page', () => {
+  const main = readPage('/terms-of-service').match(/<main[\s\S]*?<\/main>/)[0];
+  assert.match(main, /<a\b[^>]*href="\/contact"[^>]*>contact page<\/a>/);
+  assert.doesNotMatch(main, /social media channels/);
+});
+
 test('header brand wears the gradient on every page', () => {
   for (const file of allPages()) {
     const html = readFileSync(file, 'utf8');
@@ -72,11 +78,11 @@ test('legal heading in the gradient; section h2s get the accent bar', () => {
   }
 });
 
-test('footer links are identical on every page: privacy and terms only', () => {
+test('footer links are identical on every page: privacy, terms and contact only', () => {
   for (const file of allPages()) {
     const html = readFileSync(file, 'utf8');
     const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
     const hrefs = [...footer.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map((m) => m[1]);
-    assert.deepEqual(hrefs, ['/privacy-policy', '/terms-of-service'], file);
+    assert.deepEqual(hrefs, ['/privacy-policy', '/terms-of-service', '/contact'], file);
   }
 });
