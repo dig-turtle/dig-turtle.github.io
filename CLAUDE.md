@@ -8,6 +8,11 @@ Astro 5 + Tailwind v4 static site for apps.madewithpixels.xyz (Made With Pixels,
 - Use the semantic token utilities from `src/styles/global.css` (`bg-canvas`, `bg-surface`, `text-ink`, `text-body`, `text-mute`, `border-hairline`, `bg-primary`, `text-gradient-accent`, `ring-accent`, `glow-from`, `glow-to`), not Tailwind's stock palette (`gray-*`, `purple-*`, …) or hard-coded hex values.
 - Reuse the shared layouts and components in `src/layouts/` and `src/components/`.
 
+## App settings files
+
+- `public/config/<app>.json` switches features in an app that is already installed. The address must not change. It is public: never a secret, a person's id or an email in it.
+- `lodestra.json`: `purchases` is `off`, `testers` (only phones with the hidden switch on) or `on`. A merge reaches phones within about a day. To stop sales at once, switch the products off in Play Console.
+
 ## Commands
 
 - `npm run dev` — dev server on http://localhost:4321
