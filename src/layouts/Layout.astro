@@ -12,6 +12,7 @@ const { title, description, noindex = false } = Astro.props;
 const links = [
   { href: '/privacy-policy', label: 'Privacy Policy' },
   { href: '/terms-of-service', label: 'Terms of Service' },
+  { href: '/contact', label: 'Contact' },
 ];
 ---
 
@@ -58,7 +59,7 @@ const links = [
           class="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 py-8 text-sm leading-[1.6] text-mute sm:flex-row sm:items-center sm:justify-between sm:px-6"
         >
           <p>© 2026 Made With Pixels, LLC</p>
-          <nav aria-label="Legal">
+          <nav aria-label="Legal and contact">
             <ul class="flex flex-wrap gap-x-5 gap-y-2">
               {
                 links.map((link) => (
