@@ -120,3 +120,14 @@ test('backups: how long they stay, in the policy and on the deletion page', () =
   assert.ok(policy.includes('href="#backups"'));
   assert.ok(readPage('/lodestra/delete-credits').replace(/\s+/g, ' ').includes('Backups of our database stay for up to 14 weeks'));
 });
+
+test('purchases: what is kept, who takes the money, and what stays after deleting', () => {
+  const ai = strip(section('ai-features'));
+  for (const t of ['You pay Google Play, and we never see your card', "Google's proof of it", "bought credits don't expire", 'earned credits go back to 0']) {
+    assert.ok(ai.includes(t), t);
+  }
+  const deleting = strip(section('deleting-your-data'));
+  for (const t of ['cancel it in Google Play first', '90 days after that day', "doesn't say who bought it", 'Credits you bought are lost too']) {
+    assert.ok(deleting.includes(t), t);
+  }
+});

@@ -141,18 +141,36 @@ const chipsFor = (use: DataUse) =>
         within a day after that.
       </li>
       <li>
-        <strong>Your balance, and today's counts of ads and failed imports:</strong> for one year after you last start an ad
-        or an import. Only looking at your balance doesn't count. After that year the balance goes back to 0, whether you
+        <strong>Your earned credits, and today's counts of ads and failed imports:</strong> for one year after you last start an ad
+        or an import. Only looking at your balance doesn't count. After that year the earned credits go back to 0, whether you
         had credits or owed them.
       </li>
       <li>
+        <strong>Your purchases, if you buy credits or AI Pro:</strong> see <a href="#purchases">Purchases in Lodestra</a>.
+      </li>
+      <li>
         <strong>The history of your credits:</strong> one year for each entry. An entry says when credits were earned or
-        used, how many, and your balance afterwards. For an ad it also has Google's transaction number. For an import it
+        used, how many, and your balance afterwards. That includes bought and monthly credits. For an ad it also has Google's transaction number. For an import it
         also says which AI model was used, how much text it handled and what it cost us. It doesn't say what the booking
         was.
       </li>
       <li><strong>The ads you started for credits:</strong> 7 days.</li>
     </ul>
+    <h3 id="purchases">Purchases in Lodestra</h3>
+    <p>
+      Where Lodestra offers it, you can buy AI credits, or subscribe to AI Pro. You pay Google Play, and we never see your
+      card or other payment details. The app gives Google Play a code made from your account, so that a purchase reaches the
+      right one. It then sends our server Google's proof of the purchase, and our server asks Google whether it was paid
+      for, and later whether a subscription was renewed, cancelled or refunded.
+    </p>
+    <p>
+      Our server keeps what you bought and when, Google's proof of it, how many credits are left, and for AI Pro when it
+      ends and whether it renews. We use this to give you your credits, to hide ads while you have AI Pro, and to stop a
+      purchase from being used twice. We keep it until you delete your credits, because bought credits don't expire. How
+      deleting works with AI Pro, and what stays, is under <a href="#deleting-your-data">Deleting Your Data</a>.
+    </p>
+
+    <h3>How Long Records Stay</h3>
     <p>
       Records that have run out are no longer used, and are usually deleted within a day after that. Google Cloud also keeps
       our server's logs for about 30 days. They have the IP address and time of each request. For an import that failed,
@@ -316,12 +334,22 @@ const chipsFor = (use: DataUse) =>
       Google does with your data.
     </p>
     <p>
-      Deleting in the app or on the page removes your balance, its history, the ads you started and any answer still kept, right away. While an import is
-      running, you can't delete: wait a few minutes and try again. Some things stay for a while:
+      Deleting in the app or on the page removes your balance, its history, the ads you started, what we keep about your
+      purchases and any answer still kept, right away. Credits you bought are lost too. While an import is
+      running, you can't delete: wait a few minutes and try again.
     </p>
+    <p>
+      While AI Pro is set to renew, you can't delete either: cancel it in Google Play first. After that, the deletion is set
+      for the day AI Pro ends. Until then everything keeps working, and renewing it or buying credits calls the deletion off.
+    </p>
+    <p>Some things stay for a while:</p>
     <ul>
       <li>Credits that you owe stay for up to 90 days, and today's limits for up to 2 days. Otherwise deleting would clear
         them.</li>
+      <li>If the deletion waited for AI Pro to end, the records stay for 90 days after that day, in case renewal was turned
+        back on. The credits can't be used.</li>
+      <li>For each purchase, a code made from Google's order number, with the credits it gave and when, stays for good. It keeps
+        the same purchase from being credited twice, and doesn't say who bought it.</li>
       <li>Our server's logs stay for about 30 days.</li>
       <li>An AI company, or OpenRouter, may still hold a copy of a text for a while to prevent abuse. We can't delete that.</li>
     </ul>

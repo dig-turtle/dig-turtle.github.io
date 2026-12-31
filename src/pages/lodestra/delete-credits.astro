@@ -58,8 +58,21 @@ const link = 'ring-accent rounded-xs text-ink underline underline-offset-2';
     <div class="max-w-prose text-base leading-[1.6] text-body">
       <h2 class={heading}>What is deleted</h2>
       <p class="mt-3">
-        All of this is deleted right away: your balance, its history, the ads you started and any answer still kept from
-        AI import. If you have credits left, you lose them. It can't be undone.
+        All of this is deleted right away: your balance, its history, the ads you started, what we keep about your
+        purchases and any answer still kept from AI import. If you have credits left, you lose them, also the ones you
+        bought. It can't be undone.
+      </p>
+
+      <h2 class={heading}>If you have AI Pro</h2>
+      <p class="mt-3">
+        While AI Pro is set to renew, your credits can't be deleted, or you would go on paying for nothing. Cancel it
+        first: open <a href="https://play.google.com/store/account/subscriptions" class={link}>your subscriptions in Google Play</a>
+        with the Google account that pays for it, choose Lodestra, then cancel.
+      </p>
+      <p class="mt-4">
+        After that, you can set the deletion here. It takes effect when the time you paid for ends, and the page tells
+        you the day. Until then, everything keeps working. If you renew AI Pro or buy credits before that day, nothing is
+        deleted. If you can't cancel, <a href="/contact/" class={link}>ask us for help</a>.
       </p>
 
       <h2 class={heading}>What stays</h2>
@@ -68,6 +81,14 @@ const link = 'ring-accent rounded-xs text-ink underline underline-offset-2';
         <li>
           Credits that you owe stay for up to 90 days, and today's limits for up to 2 days. Otherwise deleting would
           clear them.
+        </li>
+        <li>
+          If the deletion waited for AI Pro to end, the records stay for 90 days after that day, in case you turned
+          renewal back on. The credits can't be used.
+        </li>
+        <li>
+          For each purchase, a code made from Google's order number, with the credits it gave and when. It stays, so that the
+          same purchase can't be credited twice. It doesn't say who bought it.
         </li>
         <li>Our server's logs stay for about 30 days.</li>
         <li>Backups of our database stay for up to 14 weeks, and are used only to repair it.</li>

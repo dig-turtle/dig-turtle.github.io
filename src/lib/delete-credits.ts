@@ -47,8 +47,8 @@ const SIGN_IN = 'Use the Google account that you use for AI import in Lodestra. 
 const UNREACHABLE = "Couldn't reach our server";
 
 /**
- * Title and message for each way it can go wrong. Only `importRunning` may say that nothing was deleted: an earlier
- * delete may have worked, and a browser can send one again by itself.
+ * Title and message for each way it can go wrong. Only `importRunning` and `subscribed` may say that nothing was deleted:
+ * an earlier delete may have worked, and a browser can send one again by itself.
  */
 const PROBLEMS = {
   notAccepted: [
@@ -59,6 +59,10 @@ const PROBLEMS = {
   importRunning: [
     'An import is running',
     "Your credits can't be deleted while AI import is working. Nothing was deleted. Wait a few minutes, then start again.",
+  ],
+  subscribed: [
+    'Cancel AI Pro first',
+    'This account has AI Pro, and it is set to renew. Nothing was deleted. Cancel it in Google Play, as described below, then start again.',
   ],
   unavailable: ['Not available right now', 'Try again later.'],
   notConfirmed: [
@@ -235,7 +239,7 @@ export function run({ doc, framed, fetch, loadGoogle, now, setTimeout, clearTime
         show(
           'confirm',
           `Signed in as ${claims.email}`,
-          "This deletes this account's AI credits right away. It can't be undone. Your trips aren't touched.",
+          "This deletes this account's AI credits, also the ones you bought. It can't be undone. Your trips aren't touched.",
           ['delete', 'other'],
         );
         return;
@@ -252,14 +256,25 @@ export function run({ doc, framed, fetch, loadGoogle, now, setTimeout, clearTime
     const body = JSON.stringify({ google_id_token: proof, challenge_id: code.id });
     drop();
     show('deleting', title.textContent!, 'Deleting your AI credits.', ['delete']);
-    let status;
+    let answer;
     try {
-      status = await ask('', body, async (reply) => reply.status);
+      answer = await ask('', body, readDeletion);
     } catch {
       return refuse('noAnswer');
     }
+    const { status, error, day } = answer;
     if (status === 401) return refuse('notAccepted');
-    if (status === 409) return refuse('importRunning');
+    if (status === 409 && error === 'import_running') return refuse('importRunning');
+    if (status === 409 && error === 'subscription_active') return refuse('subscribed');
+    if (status === 200 && day) {
+      show(
+        'done',
+        'Your deletion is set',
+        `AI Pro is cancelled and paid until ${day}. This account's AI credits, also the ones you bought, will be deleted then. Until that day you can use them. Buying credits or AI Pro before then calls the deletion off. You can close this page.`,
+        ['other'],
+      );
+      return;
+    }
     if (status !== 204) return refuse('notConfirmed');
     show(
       'done',
@@ -302,6 +317,16 @@ export function run({ doc, framed, fetch, loadGoogle, now, setTimeout, clearTime
 }
 
 const TOO_LONG = 'That took too long, so sign in once more. ';
+
+/** What became of it: a reason for a refusal, or the day of a deletion that waits for the end of a paid month. */
+async function readDeletion(reply: Response): Promise<{ status: number; error?: unknown; day?: string }> {
+  const { status } = reply;
+  if (status !== 200 && status !== 409) return { status };
+  const body = await reply.json().catch(() => null);
+  const at = new Date(typeof body?.deleted_at === 'string' ? body.deleted_at : NaN);
+  const day = Number.isNaN(at.getTime()) ? undefined : at.toLocaleDateString('en-US', { dateStyle: 'long' });
+  return { status, error: body?.error, day };
+}
 
 /** The email address, only to show it, and the nonce. The server checks the proof; nothing here does. */
 function readClaims(credential?: string): { email: string; nonce?: string } | null {
