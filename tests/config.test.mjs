@@ -21,6 +21,7 @@ test("skip the paywall's v1 file is one the app accepts", () => {
   const file = JSON.parse(readFileSync(new URL('../dist/config/skip-the-paywall.v1.json', import.meta.url), 'utf8'));
   assert.equal(file.version, 1);
 
+  assert.equal(Object.prototype.toString.call(file.services), '[object Object]', 'services is not an object');
   const services = Object.entries(file.services);
   assert.ok(services.length > 0, 'no services');
   for (const [id, service] of services) {
@@ -33,6 +34,7 @@ test("skip the paywall's v1 file is one the app accepts", () => {
   }
 
   assert.ok(Array.isArray(file.retired) && file.retired.every((id) => typeof id === 'string'), 'retired');
+  assert.equal(typeof file.defaults.service, 'string', 'defaults.service');
   assert.ok(Object.hasOwn(file.services, file.defaults.service), 'the default is not a listed service');
   assert.ok(!file.retired.includes(file.defaults.service), 'the default is retired');
 });
