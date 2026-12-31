@@ -349,10 +349,33 @@ test('"Use another account" forgets the first and keeps the unused code', async 
   assert.equal(JSON.parse(page.deletions()[0].body).google_id_token, second);
 });
 
+test('with AI Pro cancelled but paid for, it names the day', async () => {
+  const page = await opened({
+    server: (url) => (url === BASE ? Response.json({ deleted_at: '2027-02-28T12:00:00Z' }) : undefined),
+  });
+  await page.signIn();
+  await page.press('delete');
+  assert.equal(page.title(), 'Your deletion is set');
+  assert.match(page.message(), /paid until February 28, 2027\. This account's AI credits, also the ones you bought, will be deleted then\./);
+  assert.deepEqual(page.shown(), ['other']);
+});
+
+test('page says what to do with AI Pro, and how to get help', () => {
+  const text = strip(main);
+  for (const part of ["While AI Pro is set to renew, your credits can't be deleted", 'also the ones you bought', '90 days after that day', "doesn't say who bought it"]) {
+    assert.ok(text.includes(part), part);
+  }
+  assert.ok(main.includes('href="https://play.google.com/store/account/subscriptions"'));
+  assert.ok(main.includes('href="/contact/"'));
+});
+
 const NO_ANSWER = "Couldn't reach our server";
 const REFUSALS = [
   ['401', refuse(401, 'unauthorized'), 'Sign in again', /^Our server didn't accept this sign-in\. It may have been too old or already used, so we can't confirm that your credits were deleted\. Start again to be sure\. Doing it twice does no harm\.$/],
   ['409', refuse(409, 'import_running'), 'An import is running', /Nothing was deleted\. Wait a few minutes/],
+  ['409 with AI Pro', refuse(409, 'subscription_active'), 'Cancel AI Pro first', /set to renew\. Nothing was deleted\. Cancel it in Google Play/],
+  ['409 for another reason', refuse(409, 'something_new'), 'Not available right now', /We can't confirm/],
+  ['200 without a day', (url) => (url === BASE ? Response.json({ deleted_at: 'soon' }) : undefined), 'Not available right now', /We can't confirm/],
   ['503', refuse(503, 'unavailable'), 'Not available right now', /Try again later/],
   ['400', refuse(400, 'bad_request'), 'Not available right now', /Try again later/],
   ['500 without a body', (url) => (url === BASE ? new Response('', { status: 500 }) : undefined), 'Not available right now', /Try again later/],
