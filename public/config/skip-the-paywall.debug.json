@@ -13,37 +13,45 @@
       "strengths": "Fetches the article directly into a clean reader view, with an optional summary.",
       "weaknesses": "Not ideal if you want the original page layout."
     },
-    "bypasspaywallreader": {
-      "name": "Bypass Paywall Reader",
-      "url_pattern": "https://www.bypasspaywallreader.com/search.html?url=<url>",
-      "subtext": "bypasspaywallreader.com",
+    "removepaywallco": {
+      "name": "RemovePaywall",
+      "url_pattern": "https://removepaywall.co/search?url=<url>",
+      "subtext": "removepaywall.co",
       "order": 2,
-      "strengths": "Tries a reader first and offers one-tap fallbacks to several archives.",
-      "weaknesses": "Some of its fallback buttons point at services that are no longer online."
-    },
-    "ghostarchive": {
-      "name": "Ghostarchive",
-      "url_pattern": "https://ghostarchive.org/search?term=<url>",
-      "subtext": "ghostarchive.org",
-      "order": 3,
-      "strengths": "Independent archive with recent snapshots of many major news articles.",
-      "weaknesses": "Opens a list of snapshots to pick from, and links with tracking parameters may not match."
-    },
-    "wayback": {
-      "name": "Wayback Machine",
-      "url_pattern": "https://web.archive.org/web/<url>",
-      "subtext": "web.archive.org",
-      "order": 4,
-      "strengths": "Serves the original page layout when a snapshot exists, and is very stable.",
-      "weaknesses": "Only works for archived articles, and some publishers block their snapshots."
+      "strengths": "Opens many news and magazine articles in a clean reader view, and checks archives if that fails.",
+      "weaknesses": "Can take up to a minute on stricter sites, and asks for tips."
     },
     "freedium": {
       "name": "Freedium",
       "url_pattern": "https://freedium-mirror.cfd/<url>",
       "subtext": "freedium-mirror.cfd",
+      "order": 3,
+      "strengths": "Quickly opens full articles from Medium, the New York Times, Washington Post, Bloomberg, the Economist and the Financial Times.",
+      "weaknesses": "Only works with a few publishers, and may miss older articles."
+    },
+    "bypasspaywallreader": {
+      "name": "Bypass Paywall Reader",
+      "url_pattern": "https://www.bypasspaywallreader.com/search.html?url=<url>",
+      "subtext": "bypasspaywallreader.com",
+      "order": 4,
+      "strengths": "Checks a reader and several archives, then opens the one that has the article.",
+      "weaknesses": "Often sends you to archive.today, which may ask you to prove you're human."
+    },
+    "wayback": {
+      "name": "Wayback Machine",
+      "url_pattern": "https://web.archive.org/web/<url>",
+      "subtext": "web.archive.org",
       "order": 5,
-      "strengths": "Useful when Medium-hosted articles work poorly elsewhere.",
-      "weaknesses": "Mostly helpful for Medium-family links."
+      "strengths": "Serves the original page layout when a snapshot exists, and is very stable.",
+      "weaknesses": "Only works for archived articles, and some publishers block their snapshots."
+    },
+    "ghostarchive": {
+      "name": "Ghostarchive",
+      "url_pattern": "https://ghostarchive.org/search?term=<url>",
+      "subtext": "ghostarchive.org",
+      "order": 6,
+      "strengths": "Independent archive that sometimes has a copy the others don't.",
+      "weaknesses": "Rarely has new articles, and opens a list of snapshots to pick from."
     }
   }
 }
