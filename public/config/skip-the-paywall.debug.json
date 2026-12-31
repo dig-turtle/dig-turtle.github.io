@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "defaults": {
+    "service": "smry"
+  },
+  "retired": [],
+  "services": {
+    "smry": {
+      "name": "Smry.ai",
+      "url_pattern": "https://smry.ai/<url>",
+      "subtext": "smry.ai",
+      "order": 1,
+      "strengths": "Fetches the article directly into a clean reader view, with an optional summary.",
+      "weaknesses": "Not ideal if you want the original page layout."
+    },
+    "bypasspaywallreader": {
+      "name": "Bypass Paywall Reader",
+      "url_pattern": "https://www.bypasspaywallreader.com/search.html?url=<url>",
+      "subtext": "bypasspaywallreader.com",
+      "order": 2,
+      "strengths": "Tries a reader first and offers one-tap fallbacks to several archives.",
+      "weaknesses": "Some of its fallback buttons point at services that are no longer online."
+    },
+    "ghostarchive": {
+      "name": "Ghostarchive",
+      "url_pattern": "https://ghostarchive.org/search?term=<url>",
+      "subtext": "ghostarchive.org",
+      "order": 3,
+      "strengths": "Independent archive with recent snapshots of many major news articles.",
+      "weaknesses": "Opens a list of snapshots to pick from, and links with tracking parameters may not match."
+    },
+    "wayback": {
+      "name": "Wayback Machine",
+      "url_pattern": "https://web.archive.org/web/<url>",
+      "subtext": "web.archive.org",
+      "order": 4,
+      "strengths": "Serves the original page layout when a snapshot exists, and is very stable.",
+      "weaknesses": "Only works for archived articles, and some publishers block their snapshots."
+    },
+    "freedium": {
+      "name": "Freedium",
+      "url_pattern": "https://freedium-mirror.cfd/<url>",
+      "subtext": "freedium-mirror.cfd",
+      "order": 5,
+      "strengths": "Useful when Medium-hosted articles work poorly elsewhere.",
+      "weaknesses": "Mostly helpful for Medium-family links."
+    }
+  }
+}
