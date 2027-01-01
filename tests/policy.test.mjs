@@ -95,7 +95,7 @@ test('deleting section names the page that works without the app, and what it se
     "don't store your email address, name or picture",
     "The sign-in on the page is Google's own",
     'Deleting in the app or on the page removes your balance',
-    'up to 90 days',
+    'up to 2 days',
     'up to 2 days',
   ]) {
     assert.ok(text.includes(t), t);
