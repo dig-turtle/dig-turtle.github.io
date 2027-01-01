@@ -48,7 +48,7 @@ test('page says what is deleted, what stays and for how long', () => {
     'any answer still kept',
     "can't be undone",
     "This page doesn't touch them",
-    'up to 90 days',
+    'up to 2 days',
     'up to 2 days',
     'about 30 days',
     'An AI company, or OpenRouter, may still hold a copy',
